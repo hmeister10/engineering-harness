@@ -1,4 +1,4 @@
 interface:
-  display_name: "Deployment Checklist Writing"
-  short_description: "Write beginner deployment guides and linked checklists"
-  default_prompt: "Use $deployment-checklist-writing to write a deployment checklist for this repository."
+  display_name: "Deployment Guide Writing"
+  short_description: "Write Deployment 101, checklists, and setup guides"
+  default_prompt: "Use $deployment-checklist-writing to write the deployment documentation for this repository."

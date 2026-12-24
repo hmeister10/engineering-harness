@@ -6,9 +6,9 @@ My collection of reusable skills for engineering work. Each skill captures a pro
 
 | Skill | What it does |
 | --- | --- |
-| [Deployment Checklist Writing](skills/deployment-checklist-writing/SKILL.md) | Reads a project's deployment setup and writes a Markdown checklist, a beginner's guide, or a linked pair. |
+| [Deployment Guide Writing](skills/deployment-checklist-writing/SKILL.md) | Writes a linked Deployment 101 guide, a tick-off checklist, and supporting setup pages. |
 
-The deployment checklist is written for someone who can edit an HTML file and open it in a browser. Each step says where to go, what to do, and who to ask if you get stuck. [Checklist template](skills/deployment-checklist-writing/assets/deployment-checklist.md) · [Beginner guide template](skills/deployment-checklist-writing/assets/deployment-guide.md)
+The deployment documentation is written for someone who can edit an HTML file and open it in a browser. Each step says where to go, what to do, and who to ask if you get stuck. [Checklist template](skills/deployment-checklist-writing/assets/deployment-checklist.md) · [Beginner guide template](skills/deployment-checklist-writing/assets/deployment-guide.md) · [Supporting setup template](skills/deployment-checklist-writing/assets/supporting-setup.md)
 
 ## Use the skill in Codex
 
@@ -27,8 +27,6 @@ fi
 
 Start a Codex session in the repository you want to document and ask:
 
-> Use $deployment-checklist-writing to build a deployment checklist for this repository.
+> Use $deployment-checklist-writing to write the deployment guide for this repository.
 
-The checklist defaults to `DEPLOYMENT_CHECKLIST.md`. For a full walkthrough and a checklist that links to it, ask:
-
-> Use $deployment-checklist-writing to build a beginner deployment guide and linked checklist for this repository.
+You’ll get a 101 walkthrough, a checklist, and the setup pages the project needs. For a project using AWS and Terraform, the set includes a separate AWS and Terraform setup guide.

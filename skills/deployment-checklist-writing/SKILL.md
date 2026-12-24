@@ -1,9 +1,9 @@
 ---
 name: deployment-checklist-writing
-description: Create, revise, or review Markdown deployment checklists and beginner deployment guides for any repository or system. Use for a go-live checklist, a deployment guide for dummies, or a linked guide and checklist with phased instructions, owners, recorded inputs, and observable completion checks.
+description: Write or revise deployment documentation for any repository or system. Use for deployment guides, Deployment 101 or for-dummies walkthroughs, and deployment checklists. By default, produce a linked Markdown guide, tick-off checklist, and supporting setup documents for the stack.
 ---
 
-# Deployment Checklist Writing
+# Deployment Guide Writing
 
 Write for someone who can edit an HTML file and open it in a browser. Assume they are seeing this deployment setup for the first time. A reader should be able to find the next step, know who owns it, and tell when it worked.
 
@@ -14,10 +14,15 @@ Write for someone who can edit an HTML file and open it in a browser. Assume the
 - Put steps in dependency order. Group them into phases with a clear outcome. Put reusable setup in its own phase when it exists. Keep environment-specific inputs and actions in their own steps. If a shared resource can be reused, explain how to tell it qualifies and where to go if one must be created.
 - Follow the system's actual division of work between automation and manual actions. Name the workflow, command, or screen the reader uses and explain what it handles.
 
-## Choose the output
+## Deliver the documentation set
 
-- For a checklist request, write one Markdown checklist with linked instructions. For a beginner-guide request, write the full guide. When asked for both or when updating an existing guide-and-checklist pair, deliver both and keep them in sync.
-- Follow the repository's naming and location conventions. For new files, use `DEPLOYMENT_GUIDE.md` for the walkthrough and `DEPLOYMENT_CHECKLIST.md` for progress and inputs. If a live copy contains private deployment details, follow the project's local-file convention and verify it is ignored before recording them.
+Treat a request for a deployment guide or deployment checklist as a request for the full set. Honor an explicit request for just one document. Follow the repository's filenames and locations when they exist.
+
+1. **Deployment 101** (default `DEPLOYMENT_GUIDE.md`). Teach the first deployment from prerequisites through a working test.
+2. **Deployment checklist** (default `DEPLOYMENT_CHECKLIST.md`). Give the operator a tick list for this deployment, with a worksheet and observable checks.
+3. **Supporting setup guides**. Write the setup pages needed to complete the steps, or update the existing equivalents. For AWS deployments that use Terraform, include a separate `AWS_TERRAFORM_SETUP.md`. For other stacks, cover their actual supporting setup, such as DNS or signing in from CI, when it needs its own walkthrough.
+
+Keep private worksheet values in the project's ignored local copy. Verify the ignore rule before recording them. Keep published guides usable with placeholder values and instructions for finding the real values.
 
 ## Write the checklist
 
@@ -39,12 +44,19 @@ Use the [beginner guide template](assets/deployment-guide.md). Make it usable by
 
 - Open with what the reader will have at the end. List the accounts, tools, documentation, and access they need. Explain in one line what each is for. Say who can grant access when known.
 - Give the guide its own index, with a step range and a plain-English outcome for every phase. Explain why each phase comes at that point. Use short numbered sections with exact click paths or commands, named inputs, and a visible result. Define each unfamiliar term beside the instruction that needs it.
-- When producing both files, give them matching phase names and step numbers. Put the full instructions in the guide and link each checklist row to its exact guide section. Give checklist rows stable anchors such as `check-step-1`. Link from the guide back to the relevant row when the reader needs a recorded value or wants to track progress. For a private checklist, only link when its path is appropriate for that audience. Give other readers a way to continue with their own copy.
-- When setup is reusable across systems, keep the project flow focused. Link to the exact section of a shared setup guide if one exists or is requested. Explain how to decide between reusing and creating a shared resource. Say which settings must be chosen separately for each deployment.
+- When producing both files, give them matching phase names and step numbers. Put each step’s full instructions in one place. Link the checklist row to the exact section of the 101 guide or supporting guide. Give checklist rows stable anchors such as `check-step-1`. Link from the guide back to the relevant row when the reader needs a recorded value or wants to track progress. For a private checklist, only link when its path is appropriate for that audience. Give other readers a way to continue with their own copy.
 - Put any relevant preview, cost check, or confirmation before the action that creates resources, incurs charges, or affects users. Explain what starts the change and what can keep billing after a test stops. Finish with a small end-to-end test and the supported shutdown or handoff if the setup calls for one.
+
+## Write the supporting guides
+
+Use the [supporting setup template](assets/supporting-setup.md). Explain what the tool or service does, who can grant access, and which parts the project actually uses. Give a complex setup its own page if readers must do it before continuing or another project could reuse it.
+
+- Keep one-time shared setup separate from steps repeated for each project or environment. Explain how to check whether an existing resource can be reused and give exact instructions for the applicable create path. Specify where to verify each result.
+- For AWS with Terraform, explain the Terraform state record, the S3 bucket that holds it, and the state key that identifies its object within the bucket. Confirm the backend, locking, access, and workflow inputs against the repo. Use a distinct state key for each independently applied root Terraform configuration and environment. Child modules called by the same root share its state. Explain any differences in how the repo handles shared AWS sign-in, environment-specific roles, and workflow settings.
+- Use project step numbers on the checklist and the 101 guide. If a supporting guide serves several systems, give its sections stable names and anchors independent of any one checklist. In the 101 guide, show which project steps the supporting sections cover and where to resume. Link each delegated checklist row directly to the supporting section that completes it.
 
 ## Verify before handing it over
 
-- Walk through the checklist in order. Confirm that each required input or permission is available before a step uses it. Check that phase ranges, step links, and any cross-document anchors resolve.
+- Walk through the checklist in order. Confirm that each required input or permission is available before a step uses it. Check the phase ranges and step mappings. Follow each link across the guide, checklist, and supporting pages, including the way back to the next deployment phase.
 - Check that the written commands and workflow names match the repository. Make prerequisites, environment selection, and the point that starts the deployment clear. If the system supports a preview, put it before deployment. After deployment, include a check that exercises the result a user depends on.
 - Check that revised rows preserve confirmed progress and values. Keep examples and reusable templates free of private deployment data. Treat checklist writing as documentation work. Executing deployment steps or changing external systems needs separate authorization.
