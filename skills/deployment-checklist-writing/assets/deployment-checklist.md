@@ -20,8 +20,8 @@ Confirm the target and get the access you need before you touch the deployment s
 
 | Step | Where | What to do | Worksheet | Done when |
 | --- | --- | --- | --- | --- |
-| ☐ [1](#step-1) | `<project settings or release owner>` | Confirm the deployment target. | Target name **Fill in** | The target name is recorded and matches the release plan. |
-| ☐ [2](#step-2) | `<hosting dashboard in the target account>` | Check your access to the target. | Access owner `<role or team>` | You can open the target with the role required for these steps. |
+| <a id="check-step-1"></a>☐ [1](#step-1) | `<project settings or release owner>` | Confirm the deployment target. | Target name **Fill in** | The target name is recorded and matches the release plan. |
+| <a id="check-step-2"></a>☐ [2](#step-2) | `<hosting dashboard in the target account>` | Check your access to the target. | Access owner `<role or team>` | You can open the target with the role required for these steps. |
 
 ## Phase 2. Set up this environment
 
@@ -29,7 +29,7 @@ Connect the deployment workflow to the target you confirmed.
 
 | Step | Where | What to do | Worksheet | Done when |
 | --- | --- | --- | --- | --- |
-| ☐ [3](#step-3) | `<deployment settings screen or config file>` | Set the workflow's target. | Use the target from [step 1](#step-1). | The saved setting shows the target name from step 1. |
+| <a id="check-step-3"></a>☐ [3](#step-3) | `<deployment settings screen or config file>` | Set the workflow's target. | Use the target from [step 1](#step-1). | The saved setting shows the target name from step 1. |
 
 ## Phase 3. Deploy and verify
 
@@ -37,8 +37,8 @@ Start the release and check what a visitor sees.
 
 | Step | Where | What to do | Worksheet | Done when |
 | --- | --- | --- | --- | --- |
-| ☐ [4](#step-4) | `<repository → workflows → workflow name>` | Run the release workflow for `<branch or tag>`. | Release URL **Fill in** | The run succeeds and reports the release URL. |
-| ☐ [5](#step-5) | Browser | Open the release URL. | Use the URL from [step 4](#step-4). | The expected page loads and shows `<visible release check>`. |
+| <a id="check-step-4"></a>☐ [4](#step-4) | `<repository → workflows → workflow name>` | Run the release workflow for `<branch or tag>`. | Release URL **Fill in** | The run succeeds and reports the release URL. |
+| <a id="check-step-5"></a>☐ [5](#step-5) | Browser | Open the release URL. | Use the URL from [step 4](#step-4). | The expected page loads and shows `<visible release check>`. |
 
 ## Step instructions
 
