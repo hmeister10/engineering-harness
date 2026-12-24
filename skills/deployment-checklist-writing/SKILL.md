@@ -14,15 +14,24 @@ Write for someone who can edit an HTML file and open it in a browser. Assume the
 - Put steps in dependency order. Group them into phases with a clear outcome. Put reusable setup in its own phase when it exists. Keep environment-specific inputs and actions in their own steps. If a shared resource can be reused, explain how to tell it qualifies and where to go if one must be created.
 - Follow the system's actual division of work between automation and manual actions. Name the workflow, command, or screen the reader uses and explain what it handles.
 
-## Deliver the documentation set
+## Create the deployment docs folder
 
-Treat a request for a deployment guide or deployment checklist as a request for the full set. Honor an explicit request for just one document. Follow the repository's filenames and locations when they exist.
+Treat a request for a deployment guide or checklist as a request for the full set. Honor an explicit request for just one document. Use the repository's existing deployment docs folder when it has one. Otherwise, use this layout.
 
-1. **Deployment 101** (default `DEPLOYMENT_GUIDE.md`). Teach the first deployment from prerequisites through a working test.
-2. **Deployment checklist** (default `DEPLOYMENT_CHECKLIST.md`). Give the operator a tick list for this deployment, with a worksheet and observable checks.
-3. **Supporting setup guides**. Write the setup pages needed to complete the steps, or update the existing equivalents. For AWS deployments that use Terraform, include a separate `AWS_TERRAFORM_SETUP.md`. For other stacks, cover their actual supporting setup, such as DNS or signing in from CI, when it needs its own walkthrough.
+```text
+docs/deployment/
+  README.md
+  DEPLOYMENT_GUIDE.md
+  DEPLOYMENT_CHECKLIST.md
+  setup/
+    AWS_TERRAFORM_SETUP.md    # Example for a project using AWS and Terraform
+```
 
-Keep private worksheet values in the project's ignored local copy. Verify the ignore rule before recording them. Keep published guides usable with placeholder values and instructions for finding the real values.
+- **Folder index.** Write a short `README.md` with a **Start here** link to the 101 guide. List the checklist and every supporting page with when to open it. Link to the folder index from the repository README.
+- **Deployment 101.** Write the first-time walkthrough in `DEPLOYMENT_GUIDE.md`, or keep a suitable existing filename such as a project’s “for dummies” guide.
+- **Deployment checklist.** Write the tick list in `DEPLOYMENT_CHECKLIST.md`. When a filled checklist contains private details, keep a shareable blank checklist and save the working copy as `DEPLOYMENT_CURRENT.local.md` beside it. Verify that Git ignores the working copy before writing private values. When reorganizing, move the existing working copy with its progress and values.
+- **Supporting setup pages.** Write one Markdown file per distinct setup or operations topic in `setup/`. For AWS deployments that use Terraform, include `setup/AWS_TERRAFORM_SETUP.md`. Name other files for what the operator is trying to set up or look up.
+- When asked to organize existing files, map the current pages and links first. Move relevant documents into the folder and update their incoming and outgoing links. Preserve the content, saved progress, and step anchors. Link to code and workflows in their existing locations. When only revising one existing document, keep its path unless the user asks to move it.
 
 ## Write for someone scanning the page
 
@@ -65,6 +74,6 @@ Use the [supporting setup template](assets/supporting-setup.md). Explain what th
 ## Verify before handing it over
 
 - Scan just the headings, bold cues, and tables as a first-time reader. Check that the first action, screen or command, decision path, value to save, and completion check are easy to spot.
-- Walk through the checklist in order. Confirm that each required input or permission is available before a step uses it. Check the phase ranges and step mappings. Follow each link across the guide, checklist, and supporting pages, including the way back to the next deployment phase.
+- Walk through the checklist in order. Confirm that each required input or permission is available before a step uses it. Check the folder index, phase ranges, and step mappings. Follow each link across the guide, checklist, and supporting pages, including the way back to the next deployment phase.
 - Check that the written commands and workflow names match the repository. Make prerequisites, environment selection, and the point that starts the deployment clear. If the system supports a preview, put it before deployment. After deployment, include a check that exercises the result a user depends on.
 - Check that revised rows preserve confirmed progress and values. Keep examples and reusable templates free of private deployment data. Treat checklist writing as documentation work. Executing deployment steps or changing external systems needs separate authorization.

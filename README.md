@@ -30,3 +30,18 @@ Start a Codex session in the repository you want to document and ask:
 > Use $deployment-checklist-writing to write the deployment guide for this repository.
 
 You’ll get a 101 walkthrough, a checklist, and the setup pages the project needs. For a project using AWS and Terraform, the set includes a separate AWS and Terraform setup guide.
+
+## Where the files go
+
+The skill creates the Markdown files in the target repo. Start with `docs/deployment/README.md`, or the repo’s existing deployment docs index.
+
+```text
+docs/deployment/
+  README.md                  Start here
+  DEPLOYMENT_GUIDE.md        First-time walkthrough
+  DEPLOYMENT_CHECKLIST.md    Steps to tick off
+  setup/                     Separate pages for supporting setup
+    AWS_TERRAFORM_SETUP.md   Example for AWS with Terraform
+```
+
+A filled checklist with private values goes in an ignored `DEPLOYMENT_CURRENT.local.md` beside the shareable checklist.
