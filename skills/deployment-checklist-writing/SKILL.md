@@ -24,6 +24,13 @@ Treat a request for a deployment guide or deployment checklist as a request for 
 
 Keep private worksheet values in the project's ignored local copy. Verify the ignore rule before recording them. Keep published guides usable with placeholder values and instructions for finding the real values.
 
+## Write for someone scanning the page
+
+- In a walkthrough or setup guide, put **Start here** near the top. Give one concrete first action, where to do it, and who to ask if access or a decision is missing. Keep background below the first action.
+- Start each numbered section with **Do this** and **Where**. Use **Who can help** for a handoff, **Record** for a value the reader will need later, and **Done when** for visible proof. Use **Next** if the reader needs to jump to another document.
+- Use short sentences and whitespace between actions. Put clicks in order. Use nested bullets for exceptions, short tables for exact fields or settings, and separate bold headings for paths such as **Use an existing resource** and **Create a resource**. Keep instructions out of long table cells.
+- Define a term in one sentence beside the action that needs it. Put reference material, policy details, and longer explanations below the action path or behind a clearly named link. Keep any prerequisite or decision the reader needs before acting in the step itself.
+
 ## Write the checklist
 
 Use the [checklist template](assets/deployment-checklist.md) for the layout. Adapt the phases, steps, and tools to the system.
@@ -57,6 +64,7 @@ Use the [supporting setup template](assets/supporting-setup.md). Explain what th
 
 ## Verify before handing it over
 
+- Scan just the headings, bold cues, and tables as a first-time reader. Check that the first action, screen or command, decision path, value to save, and completion check are easy to spot.
 - Walk through the checklist in order. Confirm that each required input or permission is available before a step uses it. Check the phase ranges and step mappings. Follow each link across the guide, checklist, and supporting pages, including the way back to the next deployment phase.
 - Check that the written commands and workflow names match the repository. Make prerequisites, environment selection, and the point that starts the deployment clear. If the system supports a preview, put it before deployment. After deployment, include a check that exercises the result a user depends on.
 - Check that revised rows preserve confirmed progress and values. Keep examples and reusable templates free of private deployment data. Treat checklist writing as documentation work. Executing deployment steps or changing external systems needs separate authorization.

@@ -1,36 +1,57 @@
 # `<Tool or service>` setup for beginners
 
-`<Explain what the tool does and what will be ready when this setup is complete.>`
+**Start here.** Ask `<owner or team>` which `<shared resource>` to use. Then open `<exact screen or repository path>`.
 
-Before you start, open `<exact dashboard or repository path>` with `<required access>`. Ask `<owner or team>` if you need that access.
+`<In one short sentence, explain what will be ready after this setup.>`
 
 ## Index
 
-| Section | What you get |
-| --- | --- |
-| [Set up shared resources](#set-up-shared-resources) | A resource that eligible projects can use. |
-| [Connect this deployment](#connect-this-deployment) | Settings for this project and environment. |
+| When | What to do | What to have at the end |
+| --- | --- | --- |
+| Once per shared setup | [Choose the shared resource](#choose-the-shared-resource) | `<approved resource name>` |
+| For this deployment | [Set the deployment-specific value](#set-the-deployment-specific-value) | `<setting saved for this environment>` |
 
 ## Set up shared resources
 
-Explain what can be shared and who owns it.
-
 ### Choose the shared resource
 
-Open `<exact screen or command>`. Look for `<settings that make the resource suitable>`.
+**Do this.** Pick the `<resource>` this deployment will use.
 
-- If a suitable resource exists, use `<specific name or identifier>`.
-- If you need to create it, open `<exact path>` and follow `<required settings>`.
-- You’re ready when `<observable result>`.
+**Where.** `<exact dashboard path or command and working directory>`.
+
+**Who can help.** Ask `<owner or team>` for `<required access or approval>`.
+
+**Use an existing resource**
+
+- Open `<exact screen>`.
+- Check `<specific setting that makes it suitable>`.
+
+**Create a resource**
+
+- Open `<exact creation screen>`.
+- Set these fields.
+
+  | Field | Value |
+  | --- | --- |
+  | `<exact field label>` | `<required value>` |
+
+- Verify `<visible result>`.
+
+**Record.** Save `<resource name>` in `<linked checklist row>`.
+
+**Done when.** `<observable approval or configuration check>`.
 
 ## Connect this deployment
 
-Explain which values this deployment needs and where the workflow reads them.
-
 ### Set the deployment-specific value
 
-- Get `<value>` from `<exact screen or prior step>`.
-- Enter it in `<workflow setting or file>`.
-- Check that `<visible result>` matches the intended environment.
+**Do this.** Set `<field name>` for `<project and environment>`.
 
-Return to `<link to the next phase in the Deployment 101 guide>`. If several projects use this page, return to the next step in the guide that sent you here.
+**Where.** `<exact workflow screen or configuration path>`.
+
+- Get `<value>` from `<exact screen or prior step>`.
+- Save it under `<exact field name>`.
+
+**Done when.** `<visible result>` matches the intended environment.
+
+**Next.** Return to `<exact step or phase in the 101 guide>`. For a guide shared by several projects, return to the guide that sent you here.
