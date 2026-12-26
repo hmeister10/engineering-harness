@@ -1,0 +1,149 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Capability map",
+    "description": "A two-level viewer can show any depth of capability hierarchy. A branch groups capabilities and a leaf describes one field group or capability.",
+    "type": "object",
+    "required": [
+        "title",
+        "capabilities"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "title": {
+            "$ref": "#/definitions/text"
+        },
+        "brand": {
+            "$ref": "#/definitions/text"
+        },
+        "pathAliases": {
+            "type": "object",
+            "description": "An old first URL segment and its replacement path.",
+            "additionalProperties": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                    "$ref": "#/definitions/text"
+                }
+            }
+        },
+        "capabilities": {
+            "$ref": "#/definitions/nodeMap"
+        }
+    },
+    "definitions": {
+        "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+        },
+        "children": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/nodeMap"
+                },
+                {
+                    "minProperties": 1
+                }
+            ]
+        },
+        "node": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "required": [
+                        "children"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "description": {
+                            "$ref": "#/definitions/text"
+                        },
+                        "children": {
+                            "$ref": "#/definitions/children"
+                        },
+                        "evidence": {
+                            "$ref": "#/definitions/evidence"
+                        },
+                        "summary": {
+                            "$ref": "#/definitions/text",
+                            "description": "An optional short summary for the capability card. The viewer otherwise uses description or fields."
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "appliesTo",
+                        "fields"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "description": {
+                            "$ref": "#/definitions/text"
+                        },
+                        "appliesTo": {
+                            "$ref": "#/definitions/text"
+                        },
+                        "fields": {
+                            "$ref": "#/definitions/text"
+                        },
+                        "states": {
+                            "$ref": "#/definitions/text"
+                        },
+                        "rule": {
+                            "$ref": "#/definitions/text"
+                        },
+                        "notes": {
+                            "$ref": "#/definitions/text"
+                        },
+                        "evidence": {
+                            "$ref": "#/definitions/evidence"
+                        },
+                        "summary": {
+                            "$ref": "#/definitions/text",
+                            "description": "An optional short summary for the capability card. The viewer otherwise uses description or fields."
+                        }
+                    }
+                }
+            ]
+        },
+        "nodeMap": {
+            "type": "object",
+            "description": "Each key is the displayed capability name and a segment in its navigation path.",
+            "propertyNames": {
+                "$ref": "#/definitions/text"
+            },
+            "additionalProperties": {
+                "$ref": "#/definitions/node"
+            }
+        },
+        "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "source",
+                    "path"
+                ],
+                "properties": {
+                    "source": {
+                        "$ref": "#/definitions/text"
+                    },
+                    "path": {
+                        "$ref": "#/definitions/text"
+                    },
+                    "line": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Capability Mapping"
+  short_description: "Map repository capabilities with source evidence"
+  default_prompt: "Use $capability-mapping to map one capability from this repository and update the JSON preview."

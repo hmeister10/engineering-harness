@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capability map</title>
+<style>
+    :root {
+        color-scheme: light;
+        --ink: #222b24;
+        --muted: #565e54;
+        --paper: #f7f5ef;
+        --line: #d8d9cc;
+        --green: #214936;
+        --ochre: #825439;
+        color: var(--ink);
+        background: var(--paper);
+        font: 1rem/1.55 Avenir, "Trebuchet MS", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    .top { border-top: .35rem solid var(--green); border-bottom: 1px solid var(--line); }
+    .wrap { width: min(74rem, calc(100% - 3rem)); margin-inline: auto; }
+    .top .wrap {
+        padding-block: .95rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: .4rem 1.4rem;
+    }
+    .gallery { color: var(--green); font: 1.18rem Georgia, serif; text-decoration: none; }
+    .top-controls, .modules { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    .top-controls { gap: .45rem 1rem; }
+    .summary-toggle { display: flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--green); cursor: pointer; }
+    .summary-toggle input { accent-color: var(--green); }
+    .summaries-hidden .card-summary { display: none; }
+    .card-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .78rem; line-height: 1.35; }
+    .entry-text { min-width: 0; overflow-wrap: anywhere; }
+    .entry-text .card-summary { margin-top: .28rem; color: var(--muted); }
+    .column-title .card-summary { color: #e4eee4; }
+    .modules a { padding: .2rem .75rem; border-radius: 2rem; color: var(--green); text-decoration: none; }
+    .modules a:hover, .modules a[aria-current] { background: #e1e8dc; }
+    .breadcrumbs { padding-top: 1.5rem; }
+    .breadcrumbs ol { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem .75rem; list-style: none; }
+    .breadcrumbs li { font-size: .9rem; color: var(--muted); }
+    .breadcrumbs li + li::before { content: "/"; margin-right: .75rem; color: #787b6e; }
+    .breadcrumbs a { color: var(--green); text-underline-offset: .2em; }
+    main { padding-bottom: 4rem; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+    h1 {
+        margin: 1.9rem 0 1.25rem;
+        font-size: clamp(2.35rem, 6vw, 5.2rem);
+        line-height: 1.04;
+        letter-spacing: -.052em;
+        overflow-wrap: anywhere;
+    }
+    .description { margin: 0 0 2rem; max-width: 43rem; color: var(--muted); }
+    .map-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+        gap: .85rem;
+        align-items: start;
+    }
+    .map-grid.dense { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+    .map-column { min-width: 0; }
+    .column-title { margin: 0; }
+    .column-title :is(a, button) {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: .35rem;
+        min-height: 4.6rem;
+        width: 100%;
+        border: 0;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        padding: .85rem .8rem;
+        background: var(--green);
+        color: #fffdf7;
+        font-size: 1.17rem;
+        line-height: 1.2;
+        text-decoration: none;
+    }
+    .column-title :is(a, button):hover { background: #306546; }
+    .column-title button.leaf { background: var(--ochre); }
+    .column-title button.leaf:hover { background: #9a694b; }
+    .column-title button.leaf .card-summary { color: #f7ebdf; }
+    .column-children { display: grid; gap: .3rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+    .column-children :is(a, button) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .4rem;
+        min-height: 3.1rem;
+        width: 100%;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        padding: .6rem .75rem;
+        border: 1px solid var(--line);
+        background: #fffdf7;
+        color: var(--green);
+        font-size: .9rem;
+        line-height: 1.35;
+        text-decoration: none;
+    }
+    .column-children :is(a, button):hover, .column-children button[aria-expanded="true"] { background: #e9eee2; border-color: var(--green); }
+    .arrow { flex: none; font: .9rem Avenir, "Trebuchet MS", sans-serif; }
+    .quick-view {
+        position: fixed;
+        z-index: 5;
+        width: min(27rem, calc(100vw - 1.5rem));
+        max-height: min(24rem, calc(100vh - 1.5rem));
+        overflow: auto;
+        padding: 1rem 1.15rem;
+        border: 1px solid #c4c9b8;
+        border-top: .24rem solid var(--ochre);
+        background: #fffdf7;
+        box-shadow: 0 .6rem 1.6rem #222b2426;
+        font-size: .9rem;
+    }
+    .quick-view h2 { margin: 0 2rem .5rem 0; font-size: 1.38rem; }
+    .quick-close {
+        position: absolute;
+        top: .4rem;
+        right: .45rem;
+        border: 0;
+        padding: .2rem .55rem;
+        background: transparent;
+        color: var(--green);
+        font: inherit;
+        font-size: 1.3rem;
+        cursor: pointer;
+    }
+    .quick-view dt { margin-top: .65rem; font-weight: 700; color: var(--green); }
+    .quick-view dd { margin: .15rem 0 0; }
+    .quick-view dl { margin: 0; }
+    .detail-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; }
+    .panel { padding: 1.45rem; background: #fffdf7; border: 1px solid var(--line); }
+    .panel:first-child { border-top: .25rem solid var(--ochre); }
+    .panel h2 { margin: 0 0 .7rem; font-size: 1.62rem; }
+    .panel h3 { margin: 1.2rem 0 .3rem; font-size: 1.2rem; }
+    .panel p { margin: 0; }
+    .panel ul { margin: .5rem 0 0; padding-left: 1.3rem; }
+    .evidence { margin-top: 1.5rem; }
+    .evidence h2 { font-size: 1.25rem; }
+    .evidence ul { padding-left: 1.25rem; }
+    .evidence code { overflow-wrap: anywhere; }
+    .panel li + li { margin-top: .25rem; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+    @media (max-width: 39rem) {
+        .wrap { width: calc(100% - 2rem); }
+        .detail-grid { grid-template-columns: 1fr; }
+        .column-title :is(a, button) { min-height: 3.35rem; }
+    }
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="wrap">
+        <a class="gallery" href="#/">Capability map</a>
+        <div class="top-controls">
+            <nav class="modules" aria-label="Modules"></nav>
+            <label class="summary-toggle"><input id="show-summaries" type="checkbox" checked> Show summaries</label>
+        </div>
+    </div>
+</header>
+<main class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"></nav>
+    <h1 tabindex="-1"></h1>
+    <div id="view"></div>
+    <aside id="quick-view" class="quick-view" aria-labelledby="quick-view-title" tabindex="-1" hidden></aside>
+</main>
+<script type="module">
+import initialMap from "./capability-map.json" with { type: "json" };
+
+let map = initialMap;
+
+const heading = document.querySelector("h1");
+const view = document.querySelector("#view");
+const crumbs = document.querySelector(".breadcrumbs");
+const modules = document.querySelector(".modules");
+const brand = document.querySelector(".gallery");
+const summaryToggle = document.querySelector("#show-summaries");
+const preview = document.querySelector("#quick-view");
+let activeTrigger = null;
+let pinned = false;
+let closeTimer;
+
+summaryToggle.checked = localStorage.getItem("capability-map-summaries") !== "off";
+function updateSummaryVisibility() {
+    view.classList.toggle("summaries-hidden", !summaryToggle.checked);
+}
+summaryToggle.addEventListener("change", () => {
+    localStorage.setItem("capability-map-summaries", summaryToggle.checked ? "on" : "off");
+    updateSummaryVisibility();
+    closePreview();
+});
+updateSummaryVisibility();
+
+function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+}
+
+function link(text, path) {
+    const node = element("a", text);
+    node.href = "#/" + path.map(encodeURIComponent).join("/");
+    return node;
+}
+
+function currentPath() {
+    const segments = location.hash.slice(2).split("/").filter(Boolean);
+    const names = [];
+    for (const segment of segments) {
+        try { names.push(decodeURIComponent(segment)); }
+        catch { break; }
+    }
+
+    const first = names[0];
+    if (map.pathAliases && Object.hasOwn(map.pathAliases, first)) {
+        names.splice(0, 1, ...map.pathAliases[first]);
+    }
+    const path = [];
+    let node = { children: map.capabilities };
+    for (const name of names) {
+        if (!node.children || !Object.hasOwn(node.children, name)) break;
+        path.push(name);
+        node = node.children[name];
+    }
+    return { path, node };
+}
+
+function closePreview() {
+    clearTimeout(closeTimer);
+    activeTrigger?.setAttribute("aria-expanded", "false");
+    activeTrigger = null;
+    pinned = false;
+    preview.hidden = true;
+}
+
+function scheduleClose() {
+    if (pinned) return;
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(closePreview, 160);
+}
+
+function placePreview() {
+    const rect = activeTrigger.getBoundingClientRect();
+    const width = preview.offsetWidth;
+    const height = preview.offsetHeight;
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+    const top = rect.bottom + height < window.innerHeight - 12
+        ? rect.bottom
+        : Math.max(12, Math.min(rect.top - height, window.innerHeight - height - 12));
+    preview.style.left = left + "px";
+    preview.style.top = top + "px";
+}
+
+function showPreview(trigger, name, node) {
+    clearTimeout(closeTimer);
+    if (activeTrigger !== trigger) {
+        closePreview();
+        activeTrigger = trigger;
+        const title = element("h2", name);
+        title.id = "quick-view-title";
+        const fields = element("dl");
+        for (const [label, value] of [
+            ["Applies to", node.appliesTo], ["What it covers", node.fields],
+            ["Draft states", node.states], ["Draft rule", node.rule], ["Notes", node.notes],
+        ]) {
+            if (value) fields.append(element("dt", label), element("dd", value));
+        }
+        const close = element("button", "×", "quick-close");
+        close.type = "button";
+        close.setAttribute("aria-label", "Close quick view");
+        close.addEventListener("click", () => {
+            if (preview.contains(document.activeElement)) trigger.focus({ preventScroll: true });
+            closePreview();
+        });
+        preview.replaceChildren(title, close, fields);
+        const sources = evidenceSection(node.evidence);
+        if (sources) preview.append(sources);
+        trigger.setAttribute("aria-expanded", "true");
+    }
+    preview.hidden = false;
+    placePreview();
+}
+
+function addQuickView(trigger, name, node) {
+    trigger.type = "button";
+    trigger.setAttribute("aria-controls", preview.id);
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse" && !pinned) showPreview(trigger, name, node);
+    });
+    trigger.addEventListener("pointerleave", () => {
+        if (activeTrigger === trigger && document.activeElement !== trigger) scheduleClose();
+    });
+    trigger.addEventListener("focus", () => {
+        if (trigger.matches(":focus-visible")) showPreview(trigger, name, node);
+    });
+    trigger.addEventListener("blur", event => {
+        if (activeTrigger === trigger && !preview.contains(event.relatedTarget)) scheduleClose();
+    });
+    trigger.addEventListener("click", event => {
+        if (activeTrigger === trigger && pinned) {
+            closePreview();
+            return;
+        }
+        showPreview(trigger, name, node);
+        pinned = true;
+        if (event.detail === 0) preview.focus({ preventScroll: true });
+    });
+}
+
+preview.addEventListener("pointerenter", () => clearTimeout(closeTimer));
+preview.addEventListener("pointerleave", () => {
+    if (!preview.contains(document.activeElement)) scheduleClose();
+});
+preview.addEventListener("focusout", event => {
+    if (!preview.contains(event.relatedTarget)) closePreview();
+});
+document.addEventListener("pointerdown", event => {
+    if (activeTrigger && !activeTrigger.contains(event.target) && !preview.contains(event.target)) closePreview();
+});
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !activeTrigger) return;
+    if (preview.contains(document.activeElement)) activeTrigger.focus({ preventScroll: true });
+    closePreview();
+});
+window.addEventListener("resize", () => { if (activeTrigger) placePreview(); });
+window.addEventListener("scroll", () => { if (activeTrigger) placePreview(); }, { passive: true });
+
+function mapEntry(name, path, node) {
+    const isLeaf = !node.children;
+    const item = isLeaf ? element("button", "", "leaf") : link("", path);
+    const text = element("span", name, "entry-text");
+    const count = node.children ? Object.keys(node.children).length : 0;
+    const summary = node.summary || node.description || node.fields
+        || (count === 1 ? "1 capability" : count + " capabilities");
+    if (summary) text.append(element("span", summary, "card-summary"));
+    const arrow = element("span", isLeaf ? "＋" : "→", "arrow");
+    arrow.setAttribute("aria-hidden", "true");
+    item.append(text, arrow);
+    item.setAttribute("aria-label", name);
+    if (isLeaf) addQuickView(item, name, node);
+    return item;
+}
+
+function renderBranch(children, path) {
+    if (Object.keys(children).length === 0) {
+        view.append(element("p", "Add capabilities to the map JSON to get started.", "description"));
+        return;
+    }
+    const grid = element("div", "", Object.keys(children).length > 5 ? "map-grid dense" : "map-grid");
+    for (const [name, child] of Object.entries(children)) {
+        const column = element("section", "", "map-column");
+        const title = element("h2", "", "column-title");
+        const childPath = [...path, name];
+        const isLeaf = !child.children;
+        title.append(mapEntry(name, childPath, child));
+        column.append(title);
+
+        if (!isLeaf) {
+            const children = element("ul", "", "column-children");
+            for (const [grandchild, node] of Object.entries(child.children)) {
+                const entry = element("li");
+                entry.append(mapEntry(grandchild, [...childPath, grandchild], node));
+                children.append(entry);
+            }
+            column.append(children);
+        }
+        grid.append(column);
+    }
+    view.append(grid);
+}
+
+function renderDetails(item) {
+    const details = element("section", "", "detail-grid");
+    if (item.states || item.rule || item.notes) {
+        const checks = element("div", "", "panel");
+        if (item.states) checks.append(element("h2", "Draft states"), element("p", item.states));
+        if (item.rule) checks.append(element("h3", "Draft rule"), element("p", item.rule));
+        if (item.notes) checks.append(element("h3", "Notes"), element("p", item.notes));
+        details.append(checks);
+    }
+
+    const fields = element("div", "", "panel");
+    fields.append(element("h2", item.states ? "Fields and inputs" : "What it covers"), element("p", item.fields));
+    fields.append(element("h3", "Applies to"), element("p", item.appliesTo));
+    details.append(fields);
+    view.append(details);
+}
+
+function evidenceSection(evidence) {
+    if (!evidence?.length) return;
+    const section = element("section", "", "evidence");
+    const list = element("ul");
+    for (const source of evidence) {
+        const entry = element("li");
+        const address = source.source + "/" + source.path + (source.line ? ":" + source.line : "");
+        entry.append(element("code", address));
+        list.append(entry);
+    }
+    section.append(element("h2", "Source evidence"), list);
+    return section;
+}
+
+function render(focusHeading = false) {
+    closePreview();
+    const { path, node } = currentPath();
+    const title = path.at(-1) || map.title;
+    const brandName = map.brand || map.title;
+    heading.textContent = title;
+    brand.textContent = brandName;
+    document.title = title === brandName ? title : title + " · " + brandName;
+
+    const moduleLinks = Object.keys(map.capabilities).map(name => {
+        const item = link(name, [name]);
+        if (path[0] === name) item.setAttribute("aria-current", path.length === 1 ? "page" : "true");
+        return item;
+    });
+    modules.replaceChildren(...moduleLinks);
+
+    const breadcrumbs = element("ol");
+    const labels = [map.title, ...path];
+    labels.forEach((label, index) => {
+        const item = element("li");
+        if (index === labels.length - 1) {
+            item.textContent = label;
+            item.setAttribute("aria-current", "page");
+        } else {
+            item.append(link(label, path.slice(0, index)));
+        }
+        breadcrumbs.append(item);
+    });
+    crumbs.replaceChildren(breadcrumbs);
+    crumbs.hidden = path.length === 0;
+
+    view.replaceChildren();
+    if (node.description || node.summary) view.append(element("p", node.description || node.summary, "description"));
+    if (node.children) {
+        renderBranch(node.children, path);
+    } else {
+        renderDetails(node);
+    }
+    const sources = evidenceSection(node.evidence);
+    if (sources) view.append(sources);
+    if (focusHeading) heading.focus();
+}
+
+window.addEventListener("hashchange", () => render(true));
+render();
+
+if (import.meta.hot) {
+    import.meta.hot.accept("./capability-map.json", updated => {
+        if (!updated) return;
+        map = updated.default;
+        render();
+    });
+}
+</script>
+</body>
+</html>
