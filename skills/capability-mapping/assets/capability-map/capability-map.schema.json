@@ -31,6 +31,12 @@
         },
         "capabilities": {
             "$ref": "#/definitions/nodeMap"
+        },
+        "roadmap": {
+            "type": "array",
+            "items": {
+                "$ref": "#/definitions/roadmapEntry"
+            }
         }
     },
     "definitions": {
@@ -144,6 +150,129 @@
                     }
                 }
             }
+        },
+        "roadmapEntry": {
+            "type": "object",
+            "required": [
+                "id",
+                "title",
+                "anchor",
+                "description",
+                "horizon",
+                "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                },
+                "title": {
+                    "$ref": "#/definitions/text"
+                },
+                "anchor": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/text"
+                    }
+                },
+                "description": {
+                    "$ref": "#/definitions/text"
+                },
+                "horizon": {
+                    "enum": [
+                        "today",
+                        "tomorrow",
+                        "future"
+                    ]
+                },
+                "status": {
+                    "enum": [
+                        "implemented",
+                        "planned",
+                        "in-progress",
+                        "blocked",
+                        "considered",
+                        "deferred",
+                        "vision",
+                        "rejected"
+                    ]
+                },
+                "rationale": {
+                    "$ref": "#/definitions/text"
+                },
+                "dependencies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/text"
+                    }
+                },
+                "decisionDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "horizon": {
+                                "const": "today"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "status": {
+                                "enum": [
+                                    "implemented"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "horizon": {
+                                "const": "tomorrow"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "status": {
+                                "enum": [
+                                    "planned",
+                                    "in-progress",
+                                    "blocked"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "horizon": {
+                                "const": "future"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "status": {
+                                "enum": [
+                                    "considered",
+                                    "deferred",
+                                    "vision",
+                                    "rejected"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
         }
     }
 }

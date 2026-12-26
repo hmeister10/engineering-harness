@@ -76,6 +76,7 @@ def initialize(args):
         '$schema': './capability-map.schema.json',
         'title': args.title,
         'capabilities': {},
+        'roadmap': [],
     }), encoding='utf-8')
     print(args.directory / names[2])
 
@@ -156,9 +157,25 @@ def sources_from(args):
     return sources
 
 
+def check_roadmap(data):
+    ids = set()
+    for item in data.get('roadmap', []):
+        if item['id'] in ids:
+            raise ValueError(f"Duplicate roadmap ID: {item['id']}")
+        ids.add(item['id'])
+        try:
+            anchor = node_at(data, item['anchor'])
+        except KeyError as error:
+            raise ValueError(f"Missing roadmap anchor for {item['id']}: {item['anchor']}") from error
+        if item['horizon'] == 'today' and ('children' in anchor or not anchor.get('evidence')):
+            raise ValueError(f"Implemented roadmap item must anchor to an evidence-backed leaf: {item['id']}")
+
+
 def check(args):
     validate_schema(args.map, args.map.with_name('capability-map.schema.json'))
-    count = check_evidence({'children': load(args.map)['capabilities']}, sources_from(args))
+    data = load(args.map)
+    check_roadmap(data)
+    count = check_evidence({'children': data['capabilities']}, sources_from(args))
     print(f'Schema valid. Verified {count} source references against supplied repositories.')
 
 
@@ -177,6 +194,7 @@ def replace(args):
         file.write(json_text(data))
     try:
         validate_schema(temporary, args.map.with_name('capability-map.schema.json'))
+        check_roadmap(data)
         count = check_evidence(node, sources_from(args))
         if args.map.read_bytes() != original:
             raise ValueError('The map changed during validation. Read the target branch again before retrying.')
