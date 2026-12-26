@@ -1,15 +1,25 @@
 ---
 name: capability-mapping
-description: Build or expand a zoomable capability map from a codebase. Use when mapping a product, module, or capability to evidence-backed JSON with a reusable HTML preview.
+description: Map evidence-backed product capabilities and brainstorm their roadmap with a zoomable Today / Tomorrow / Future viewer. Use for current-state repository audits, capability planning, and decision history.
 ---
 
 # Capability mapping
 
-The map JSON is the working artifact. The [HTML viewer](assets/capability-map/capability-map.html) and [JSON Schema](assets/capability-map/capability-map.schema.json) are standardized artifacts. Keep them beside the JSON in one folder, usually `docs/capability-map/`. The initializer copies both artifacts. Routine mapping work edits only the JSON.
+The map JSON is the working artifact. The [HTML viewer](assets/capability-map/capability-map.html) and [JSON Schema](assets/capability-map/capability-map.schema.json) are standardized artifacts. Keep them beside the JSON in one folder, usually `docs/capability-map/`. The initializer copies both artifacts. Routine mapping and planning work edits only the JSON. Upgrade the viewer and schema together when adopting a newer format; existing maps without a roadmap remain valid.
 
 The preview shows a parent above two levels of capabilities. Click a branch to zoom in. Hover over a leaf, focus it with the keyboard, or tap it to open its quick view. **Show summaries** toggles the extra text on cards. Serve the output folder with Vite for live JSON updates that preserve the active view.
 
-## Workflow
+## Choose the horizon
+
+- **Today:** the existing capability hierarchy records code-backed behavior, with evidence, prototype limits, or an explicit unverified label. Never claim deployment from source alone.
+- **Tomorrow:** prioritised work (planned, in progress, or blocked). Assign only when the user confirms priority; otherwise use Future.
+- **Future:** considered, deferred, vision, or rejected ideas. Preserve rationale rather than deleting deprioritised work.
+
+A roadmap entry can improve an existing capability or propose a new one; anchor it to the nearest existing node. A proposal does not belong in the Today tree. On implementation, verify source evidence, update the relevant Today node, and mark the roadmap entry implemented with a Today horizon to preserve decision history. Read [roadmap planning](references/writing-capabilities.md#roadmap-planning) when brainstorming or migrating a map.
+
+The viewer supports horizon navigation, contextual roadmap drafts, promotion/deprioritisation and JSON export. Browser drafts are local to the device until their JSON is reviewed, validated and saved to the canonical map. Do not imply local drafts are shared across users or persisted to a hosted backend.
+
+## Current-state workflow
 
 Run [scripts/capability_map.py](scripts/capability_map.py) with Python 3.9+. Validation uses Node with Ajv, or npm's `npx` to run `ajv-cli`.
 
@@ -18,4 +28,10 @@ Run [scripts/capability_map.py](scripts/capability_map.py) with Python 3.9+. Val
 3. Draft the selected node. A **branch** has `children`; a **leaf** has `appliesTo` and `fields` and may specify `states`, `rule`, and `notes`. Either can have `summary`, `description`, and `evidence`. Use [the writing guide](references/writing-capabilities.md) for examples and [the schema](assets/capability-map/capability-map.schema.json) to check exact keys. Cite representative repo-relative paths and lines.
 4. Save the proposed node to a temporary JSON file. Run `replace MAP /PATH NODE_JSON --source LABEL=REPO` to validate the map and source references before changing the selected branch. Review the diff. Use `check MAP --source LABEL=REPO` to validate without writing.
 
-Use the model selected in the IDE. Keep each pass small by mapping one branch from one repository. Leave unrelated branches and the reusable artifacts alone during a map update.
+## Roadmap workflow
+
+1. Open the existing JSON and locate the anchor capability. Discuss the desired outcome, reason, priority and dependencies; do not fabricate decisions.
+2. Add or update the stable roadmap entry, retaining the rationale when its horizon changes. Use the schema status vocabulary. New ideas default to Future / considered until the user prioritises them.
+3. Validate the complete JSON with `check`. Review the diff, including roadmap anchors and any Today evidence changes. For a hosted project, publish the validated canonical map using its established hosting workflow, keeping planned content private unless the user authorizes sharing.
+
+Use the model selected in the IDE. Keep each scan pass small by mapping one branch from one repository. Leave unrelated branches and roadmap decisions alone during a current-state update.
