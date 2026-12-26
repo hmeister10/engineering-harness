@@ -66,6 +66,8 @@ Example:
 }
 ```
 
+The viewer uses one functional hierarchy, not three separate maps: Today leaves appear in green, Tomorrow cards in blue, Future cards in violet; branch indicators show the mix below. Use independent horizon filters to narrow the view. A proposal attached to a current leaf displays beside it while preserving the exact anchor for editing.
+
 Use a decision date only when the decision was actually made. Do not invent backlog priorities from code or prior notes. When migrating mixed current/proposed descriptions, split explicit proposals into Future/considered and preserve the verified current behavior, limitations and unverified notes. A node without evidence can be retained as an explicitly unverified inventory item, not counted as verified implementation.
 
 When a browser draft is exported, review the full JSON diff before replacing the canonical map, validate the schema and anchors, and reconcile concurrent roadmap edits. Do not overwrite the current-state tree with a stale export. A local draft is not a shared hosted record until the canonical JSON is updated and published.

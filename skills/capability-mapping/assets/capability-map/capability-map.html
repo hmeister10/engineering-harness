@@ -175,6 +175,30 @@
     .evidence-marker { display: block; color: var(--ochre); font-size: .78rem; margin-top: .28rem; }
     .column-title .evidence-marker { color: #fff3db; }
 
+
+    :root { --today-fill:#e5f2e8; --tomorrow-fill:#e5effb; --future-fill:#f2edfa; --today-ink:#28613d; --tomorrow-ink:#255b98; --future-ink:#694397; }
+    .horizons { margin-bottom: .75rem; }
+    .horizons button { border: 1px solid currentColor; }
+    .horizons button[data-horizon="today"] { color:var(--today-ink); background:var(--today-fill); }
+    .horizons button[data-horizon="tomorrow"] { color:var(--tomorrow-ink); background:var(--tomorrow-fill); }
+    .horizons button[data-horizon="future"] { color:var(--future-ink); background:var(--future-fill); }
+    .horizons button[aria-pressed="false"] { opacity:.5; background:transparent; text-decoration:line-through; }
+    .column-title button.leaf[data-horizon="today"], .column-children button[data-horizon="today"] { background:var(--today-fill); color:var(--today-ink); border:1px solid #b9d5c2; }
+    .column-title button.leaf[data-horizon="tomorrow"], .column-children button[data-horizon="tomorrow"] { background:var(--tomorrow-fill); color:var(--tomorrow-ink); border:1px solid #b2c9e8; }
+    .column-title button.leaf[data-horizon="future"], .column-children button[data-horizon="future"] { background:var(--future-fill); color:var(--future-ink); border:1px solid #cbbce7; }
+    .column-title button.leaf[data-horizon] .card-summary { color:inherit; opacity:.86; }
+    .column-title button.leaf[data-horizon] .evidence-marker { color:inherit; }
+    .map-column button[data-horizon]:hover { filter:brightness(.96); border-color:currentColor; }
+    .map-column a.branch-mix { border-top:5px solid transparent; border-image:var(--mix) 1; }
+    .composition { display:block; font: .74rem/1.4 Avenir, "Trebuchet MS", sans-serif; margin-top:.4rem; }
+    .column-title a .composition { color:#fff; }
+    .column-children a .composition { color:var(--muted); }
+    .horizon-tag { display:block; font:600 .76rem/1.4 Avenir, "Trebuchet MS", sans-serif; margin-top:.35rem; }
+    .plan-dialog { border:1px solid var(--line); border-radius:.6rem; padding:1.3rem; background:var(--paper); color:var(--ink); width:min(42rem,calc(100% - 2rem)); max-height:85vh; overflow:auto; }
+    .plan-dialog::backdrop { background:rgba(20,30,25,.5); }
+    .plan-dialog h2 { margin:0 0 .4rem; }
+    .plan-dialog .plan-form { margin-top:.7rem; padding:0; border:none; background:transparent; }
+
 </style>
 </head>
 <body>
@@ -281,7 +305,7 @@ function placePreview() {
     preview.style.top = top + "px";
 }
 
-function showPreview(trigger, name, node) {
+function showPreview(trigger, name, node, path) {
     clearTimeout(closeTimer);
     if (activeTrigger !== trigger) {
         closePreview();
@@ -305,24 +329,26 @@ function showPreview(trigger, name, node) {
         preview.replaceChildren(title, close, fields);
         const sources = evidenceSection(node.evidence);
         if (sources) preview.append(sources);
+        const details=link("Open capability",path);details.style.display="block";details.style.marginTop=".8rem";preview.append(details);
+        const add=element("button","Add related idea");add.type="button";add.onclick=()=>openPlanDialog(path);preview.append(add);
         trigger.setAttribute("aria-expanded", "true");
     }
     preview.hidden = false;
     placePreview();
 }
 
-function addQuickView(trigger, name, node) {
+function addQuickView(trigger, name, node, path) {
     trigger.type = "button";
     trigger.setAttribute("aria-controls", preview.id);
     trigger.setAttribute("aria-expanded", "false");
     trigger.addEventListener("pointerenter", event => {
-        if (event.pointerType === "mouse" && !pinned) showPreview(trigger, name, node);
+        if (event.pointerType === "mouse" && !pinned) showPreview(trigger, name, node, path);
     });
     trigger.addEventListener("pointerleave", () => {
         if (activeTrigger === trigger && document.activeElement !== trigger) scheduleClose();
     });
     trigger.addEventListener("focus", () => {
-        if (trigger.matches(":focus-visible")) showPreview(trigger, name, node);
+        if (trigger.matches(":focus-visible")) showPreview(trigger, name, node, path);
     });
     trigger.addEventListener("blur", event => {
         if (activeTrigger === trigger && !preview.contains(event.relatedTarget)) scheduleClose();
@@ -332,7 +358,7 @@ function addQuickView(trigger, name, node) {
             closePreview();
             return;
         }
-        showPreview(trigger, name, node);
+        showPreview(trigger, name, node, path);
         pinned = true;
         if (event.detail === 0) preview.focus({ preventScroll: true });
     });
@@ -356,45 +382,86 @@ document.addEventListener("keydown", event => {
 window.addEventListener("resize", () => { if (activeTrigger) placePreview(); });
 window.addEventListener("scroll", () => { if (activeTrigger) placePreview(); }, { passive: true });
 
+function atPath(path) {
+    let node={children:map.capabilities};
+    for(const name of path){node=node.children?.[name];if(!node)return null;}
+    return node;
+}
+function samePath(a,b){return a.length===b.length&&a.every((name,i)=>name===b[i]);}
+function displayAt(item,path){
+    if(samePath(item.anchor,path))return true;
+    // A proposal anchored to a leaf sits beside that leaf in its functional group.
+    return item.anchor.length===path.length+1 && pathWithin(item.anchor,path) && !atPath(item.anchor)?.children;
+}
+function countTree(node){
+    if(!node.children)return 1;
+    return Object.values(node.children).reduce((sum,child)=>sum+countTree(child),0);
+}
+function composition(node,path){
+    const counts={today:countTree(node),tomorrow:0,future:0};
+    for(const item of roadmap())if(item.horizon!=="today" && pathWithin(item.anchor,path))counts[item.horizon]++;
+    return counts;
+}
+function visibleEntries(children,path){
+    const entries=[];
+    for(const [name,node] of Object.entries(children)){
+        const next=[...path,name];
+        if(node.children){
+            const counts=composition(node,next);
+            if(Object.keys(counts).some(h=>visibleHorizons.has(h)&&counts[h]))entries.push({name,node,path:next});
+        }else if(visibleHorizons.has("today"))entries.push({name,node,path:next});
+        for(const plan of roadmap().filter(p=>p.horizon!=="today"&&visibleHorizons.has(p.horizon)&&samePath(p.anchor,next)&&!node.children)){
+            entries.push({name:plan.title,node:{plan},path:next});
+        }
+    }
+    for(const plan of roadmap().filter(p=>p.horizon!=="today"&&visibleHorizons.has(p.horizon)&&samePath(p.anchor,path))){
+        entries.push({name:plan.title,node:{plan},path});
+    }
+    return entries;
+}
 function mapEntry(name, path, node) {
     const isLeaf = !node.children;
+    const plan=node.plan;
     const item = isLeaf ? element("button", "", "leaf") : link("", path);
     const text = element("span", name, "entry-text");
     const count = node.children ? Object.keys(node.children).length : 0;
-    const summary = node.summary || node.description || node.fields
+    const summary = plan?.description || node.summary || node.description || node.fields
         || (count === 1 ? "1 capability" : count + " capabilities");
     if (summary) text.append(element("span", summary, "card-summary"));
-    if (isLeaf && !node.evidence?.length) text.append(element("span", "Unverified", "evidence-marker"));
+    if(isLeaf){
+        const h=plan?.horizon||"today";item.dataset.horizon=h;
+        const info=plan?horizonLabels[h]+" · "+plan.status.replace("-"," ")+(drafts[plan.id]?" · local draft":""): "Today"+(!node.evidence?.length?" · unverified":"");
+        text.append(element("span",info,"horizon-tag"));
+    }else{
+        const counts=composition(node,path);
+        const parts=Object.entries(counts).filter(([h,n])=>n>0&&visibleHorizons.has(h));
+        const total=parts.reduce((s,[h,n])=>s+n,0);
+        let position=0;const stops=parts.flatMap(([h,n])=>{let start=position;position+=n/total*100;const color={today:"#9bc6a6",tomorrow:"#9ebde8",future:"#c2abe5"}[h];return [color+" "+start+"%",color+" "+position+"%"];});
+        if(stops.length){item.classList.add("branch-mix");item.style.setProperty("--mix","linear-gradient(to right,"+stops.join(",")+")");}
+        text.append(element("span",parts.map(([h,n])=>n+" "+horizonLabels[h]).join(" · "),"composition"));
+    }
     const arrow = element("span", isLeaf ? "＋" : "→", "arrow");
     arrow.setAttribute("aria-hidden", "true");
     item.append(text, arrow);
     item.setAttribute("aria-label", name);
-    if (isLeaf) addQuickView(item, name, node);
+    if(plan){item.type="button";item.addEventListener("click",()=>openPlanDialog(path,plan));}
+    else if(isLeaf)addQuickView(item,name,node,path);
     return item;
 }
-
-function renderBranch(children, path) {
-    if (Object.keys(children).length === 0) {
-        view.append(element("p", "Add capabilities to the map JSON to get started.", "description"));
-        return;
-    }
-    const grid = element("div", "", Object.keys(children).length > 5 ? "map-grid dense" : "map-grid");
-    for (const [name, child] of Object.entries(children)) {
-        const column = element("section", "", "map-column");
-        const title = element("h2", "", "column-title");
-        const childPath = [...path, name];
-        const isLeaf = !child.children;
-        title.append(mapEntry(name, childPath, child));
-        column.append(title);
-
-        if (!isLeaf) {
-            const children = element("ul", "", "column-children");
-            for (const [grandchild, node] of Object.entries(child.children)) {
-                const entry = element("li");
-                entry.append(mapEntry(grandchild, [...childPath, grandchild], node));
-                children.append(entry);
+function renderBranch(children,path) {
+    const entries=visibleEntries(children,path);
+    if(!entries.length){view.append(element("p","No capabilities match the selected horizons in this area.","description"));return;}
+    const grid=element("div","",entries.length>5?"map-grid dense":"map-grid");
+    for(const {name,node:child,path:childPath} of entries){
+        const column=element("section","","map-column");
+        const title=element("h2","","column-title");
+        title.append(mapEntry(name,childPath,child));column.append(title);
+        if(child.children){
+            const list=element("ul","","column-children");
+            for(const {name:grandchild,node,path:grandPath} of visibleEntries(child.children,childPath)){
+                const entry=element("li");entry.append(mapEntry(grandchild,grandPath,node));list.append(entry);
             }
-            column.append(children);
+            column.append(list);
         }
         grid.append(column);
     }
@@ -435,7 +502,7 @@ function evidenceSection(evidence) {
 
 const horizonLabels = {today:"Today",tomorrow:"Tomorrow",future:"Future"};
 const statuses = {tomorrow:["planned","in-progress","blocked"],future:["considered","deferred","vision","rejected"]};
-let horizon = "today";
+const visibleHorizons = new Set(["today","tomorrow","future"]);
 const draftKey = "capability-roadmap-drafts:" + location.pathname + ":" + map.title;
 let drafts = {};
 try { drafts = JSON.parse(localStorage.getItem(draftKey) || "{}") || {}; } catch {}
@@ -459,14 +526,13 @@ function allPaths(nodes=map.capabilities,path=[]) {
         const next=[...path,name]; return [next,...(node.children?allPaths(node.children,next):[])];
     });
 }
-function horizonBar(path) {
-    const nav=element("nav","","horizons");
-    nav.setAttribute("aria-label","Capability horizons");
-    for (const mode of ["today","tomorrow","future"]) {
-        const count=mode==="today"?"":" · "+scopedPlans(path,mode).length;
-        const b=element("button",horizonLabels[mode]+count);
-        b.type="button";b.setAttribute("aria-selected",String(horizon===mode));
-        b.onclick=()=>{horizon=mode;render();};
+function horizonBar(path,node) {
+    const nav=element("nav","","horizons");nav.setAttribute("aria-label","Filter capability horizons");
+    const counts=composition(node,path);
+    for(const mode of ["today","tomorrow","future"]){
+        const b=element("button",horizonLabels[mode]+" · "+counts[mode]);b.type="button";b.dataset.horizon=mode;
+        b.setAttribute("aria-pressed",String(visibleHorizons.has(mode)));
+        b.onclick=()=>{if(visibleHorizons.has(mode))visibleHorizons.delete(mode);else visibleHorizons.add(mode);render();};
         nav.append(b);
     }
     return nav;
@@ -485,7 +551,7 @@ function planEditor(path,existing) {
     anchor.value=JSON.stringify(existing?.anchor||path);
     const mode=field("Horizon",element("select"));
     for (const h of ["tomorrow","future"]) {const o=element("option",horizonLabels[h]);o.value=h;mode.append(o);}
-    mode.value=existing?.horizon|| (horizon==="today"?"future":horizon);
+    mode.value=existing?.horizon||"future";
     const status=field("Decision status",element("select"));
     function populateStatus(preferred) { status.replaceChildren(...statuses[mode.value].map(st=>{const o=element("option",st.replace("-"," "));o.value=st;return o;})); if(statuses[mode.value].includes(preferred))status.value=preferred;}
     populateStatus(existing?.status); mode.onchange=()=>populateStatus();
@@ -494,41 +560,45 @@ function planEditor(path,existing) {
     const deps=field("Dependencies (one per line)",element("textarea"));deps.value=(existing?.dependencies||[]).join("\n");
     const actions=element("div","","plan-actions");
     const save=element("button","Save local draft");save.type="submit";
-    const cancel=element("button","Cancel");cancel.type="button";cancel.onclick=()=>form.remove();
+    const cancel=element("button","Cancel");cancel.type="button";cancel.onclick=()=>form.closest("dialog")?.close();
     actions.append(save,cancel);form.append(actions);
     form.onsubmit=e=>{
         e.preventDefault(); if(!title.value.trim()||!desc.value.trim())return;
         const item={id:existing?.id||("idea-"+(globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+"-"+Math.random().toString(36).slice(2))),title:title.value.trim(),anchor:JSON.parse(anchor.value),description:desc.value.trim(),horizon:mode.value,status:status.value,decisionDate:new Date().toISOString().slice(0,10)};
         if(reason.value.trim())item.rationale=reason.value.trim();
         if(deps.value.trim())item.dependencies=deps.value.split("\n").map(s=>s.trim()).filter(Boolean);
-        storeDraft(item);horizon=item.horizon;
-        if(JSON.stringify(item.anchor)!==JSON.stringify(path)) location.hash="#/"+item.anchor.map(s=>encodeURIComponent(s)).join("/");
+        storeDraft(item);visibleHorizons.add(item.horizon);form.closest("dialog")?.close();
+        if(!pathWithin(item.anchor,currentPath().path)) location.hash="#/"+item.anchor.map(s=>encodeURIComponent(s)).join("/");
         render();
     };
     return form;
 }
-function renderPlans(path) {
+function openPlanDialog(path,existing){
+    closePreview();
+    document.querySelector(".plan-dialog")?.remove();
+    const dialog=element("dialog","","plan-dialog");
+    dialog.append(element("h2",existing?existing.title:"Add a capability idea"));
+    if(existing)dialog.append(element("p",horizonLabels[existing.horizon]+" · "+existing.status.replace("-"," ")+" · "+(existing.anchor.join(" / ")||"Product-wide"),"plan-path"));
+    dialog.append(planEditor(path,existing));
+    dialog.addEventListener("close",()=>dialog.remove());
+    document.body.append(dialog);dialog.showModal();
+}
+function renderPlanControls(path){
     const controls=element("div","","plan-actions");
-    const add=element("button","Add idea");add.type="button";add.onclick=()=>{document.querySelector(".plan-form")?.remove();controls.after(planEditor(path));};
+    const add=element("button","Add idea");add.type="button";add.onclick=()=>openPlanDialog(path);
     const exp=element("button","Export map JSON");exp.type="button";exp.onclick=exportMap;
     controls.append(add,exp);
-    if(Object.keys(drafts).length) {const clear=element("button","Discard local drafts");clear.type="button";clear.onclick=()=>{if(confirm("Discard browser-local drafts? Export first to retain your changes.")){drafts={};try{localStorage.removeItem(draftKey);}catch{}render();}};controls.append(clear);}
-    view.append(controls,element("p","Ideas and edits are device-local drafts until exported, reviewed and published in the shared map. "+(Object.keys(drafts).length?Object.keys(drafts).length+" local draft(s).":"No local drafts."),"plan-note"));
-    const items=scopedPlans(path,horizon);
-    if(!items.length){view.append(element("p",horizon==="tomorrow"?"No prioritised work recorded in this area.":"No ideas recorded in this area.","description"));return;}
-    const grid=element("div","","plan-grid");
-    for(const item of items){
-        const card=element("article","","plan-card");
-        const badge=element("span",item.status.replace("-"," ")+(drafts[item.id]?" · local draft":""),"plan-status");
-        card.append(badge,element("h2",item.title),element("p",item.anchor.join(" / ")||"Product-wide","plan-path"),element("p",item.description));
-        if(item.rationale)card.append(element("p","Why: "+item.rationale));
-        if(item.dependencies?.length)card.append(element("p","Dependencies: "+item.dependencies.join("; ")));
-        if(item.decisionDate)card.append(element("p","Decision: "+item.decisionDate,"plan-note"));
-        const actions=element("div","","plan-actions");
-        const edit=element("button","Edit / move");edit.type="button";edit.onclick=()=>{document.querySelector(".plan-form")?.remove();card.append(planEditor(path,item));};
-        actions.append(edit);card.append(actions);grid.append(card);
-    }
-    view.append(grid);
+    if(Object.keys(drafts).length){const clear=element("button","Discard local drafts");clear.type="button";clear.onclick=()=>{if(confirm("Discard browser-local drafts? Export first to retain your changes.")){drafts={};try{localStorage.removeItem(draftKey);}catch{}render();}};controls.append(clear);}
+    view.append(controls);
+    view.append(element("p","Ideas and edits are device-local drafts until exported, reviewed and published in the shared map."+(Object.keys(drafts).length?" "+Object.keys(drafts).length+" local draft(s).":""),"plan-note"));
+}
+function renderLeafPlans(path){
+    const entries=roadmap().filter(item=>item.horizon!=="today"&&visibleHorizons.has(item.horizon)&&samePath(item.anchor,path));
+    if(!entries.length)return;
+    const section=element("section","","evidence");section.append(element("h2","Related capability ideas"));
+    const grid=element("div","","map-grid");
+    for(const item of entries){const col=element("section","","map-column");const title=element("h2","","column-title");title.append(mapEntry(item.title,path,{plan:item}));col.append(title);grid.append(col);}
+    section.append(grid);view.append(section);
 }
 
 function render(focusHeading = false) {
@@ -563,18 +633,19 @@ function render(focusHeading = false) {
     crumbs.hidden = path.length === 0;
 
     view.replaceChildren();
-    view.append(horizonBar(path));
-    if(horizon!=="today") {renderPlans(path);if(focusHeading)heading.focus();return;}
+    view.append(horizonBar(path,node));
+    renderPlanControls(path);
     if (node.description || node.summary) view.append(element("p", node.description || node.summary, "description"));
     if (node.children) {
         renderBranch(node.children, path);
     } else {
-        renderDetails(node);
+        if(visibleHorizons.has("today"))renderDetails(node);
+        renderLeafPlans(path);
     }
     const sources = evidenceSection(node.evidence);
-    if (sources) view.append(sources);
+    if (sources && visibleHorizons.has("today")) view.append(sources);
     const implemented=scopedPlans(path,"today");
-    if(implemented.length){const section=element("section","","evidence");section.append(element("h2","Implemented roadmap decisions"));for(const item of implemented)section.append(element("p",item.title+" — "+item.description));view.append(section);}
+    if(visibleHorizons.has("today")&&implemented.length){const section=element("section","","evidence");section.append(element("h2","Implemented roadmap decisions"));for(const item of implemented)section.append(element("p",item.title+" — "+item.description));view.append(section);}
     if (focusHeading) heading.focus();
 }
 

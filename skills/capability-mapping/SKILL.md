@@ -1,6 +1,6 @@
 ---
 name: capability-mapping
-description: Map evidence-backed product capabilities and brainstorm their roadmap with a zoomable Today / Tomorrow / Future viewer. Use for current-state repository audits, capability planning, and decision history.
+description: Map evidence-backed product capabilities and brainstorm their roadmap with a zoomable, colour-coded Today / Tomorrow / Future map. Use for current-state repository audits, capability planning, and decision history.
 ---
 
 # Capability mapping
@@ -17,7 +17,7 @@ The preview shows a parent above two levels of capabilities. Click a branch to z
 
 A roadmap entry can improve an existing capability or propose a new one; anchor it to the nearest existing node. A proposal does not belong in the Today tree. On implementation, verify source evidence, update the relevant Today node, and mark the roadmap entry implemented with a Today horizon to preserve decision history. Read [roadmap planning](references/writing-capabilities.md#roadmap-planning) when brainstorming or migrating a map.
 
-The viewer supports horizon navigation, contextual roadmap drafts, promotion/deprioritisation and JSON export. Browser drafts are local to the device until their JSON is reviewed, validated and saved to the canonical map. Do not imply local drafts are shared across users or persisted to a hosted backend.
+The viewer overlays roadmap entries as colour-coded cards in the same functional hierarchy as current capabilities: Today green, Tomorrow blue, Future violet. All horizons are visible initially; independent toggles filter the same view rather than switching pages. Branch cards show their descendant horizon composition. A roadmap item anchored to a leaf is displayed beside that leaf within its parent group, and its detail preserves the exact anchor. The viewer supports contextual roadmap drafts, promotion/deprioritisation and JSON export. Browser drafts are local to the device until their JSON is reviewed, validated and saved to the canonical map. Do not imply local drafts are shared across users or persisted to a hosted backend.
 
 ## Current-state workflow
 
