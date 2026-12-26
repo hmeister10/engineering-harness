@@ -7,7 +7,7 @@ description: Map evidence-backed product capabilities and brainstorm their roadm
 
 The map JSON is the working artifact. The [HTML viewer](assets/capability-map/capability-map.html) and [JSON Schema](assets/capability-map/capability-map.schema.json) are standardized artifacts. Keep them beside the JSON in one folder, usually `docs/capability-map/`. The initializer copies both artifacts. Routine mapping and planning work edits only the JSON. Upgrade the viewer and schema together when adopting a newer format; existing maps without a roadmap remain valid.
 
-The preview shows a parent above two levels of capabilities. Click a branch to zoom in. Hover over a leaf, focus it with the keyboard, or tap it to open its quick view. **Show summaries** toggles the extra text on cards. Serve the output folder with Vite for live JSON updates that preserve the active view.
+The preview is a compact working map, not an editorial page. Keep a sticky two-row toolbar for product navigation, breadcrumbs, horizon filters, idea/export actions and summary control. Use the remaining viewport for the full-width capability hierarchy; keep contextual descriptions and draft guidance in the Info control. The preview shows a parent above two levels of capabilities. Click a branch to zoom in. Hover over a leaf, focus it with the keyboard, or tap it to open its quick view. **Show summaries** toggles the extra text on cards. Serve the output folder with Vite for live JSON updates that preserve the active view.
 
 ## Choose the horizon
 
