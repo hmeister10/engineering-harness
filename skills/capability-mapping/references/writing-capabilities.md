@@ -39,3 +39,33 @@ A branch groups child capabilities. A leaf opens a quick view with what it cover
 ```
 
 The source path in the example is illustrative. In a real map, use the source you inspected and pass its directory as `--source gallery-admin=/path/to/repo` during validation. Keep the `$schema` path relative so the three artifacts work together wherever the folder is copied.
+
+
+## Roadmap planning
+
+Store plans and decision history in the optional root `roadmap` array. Keep current behavior in `capabilities`. Every roadmap entry has a stable unique `id`, a `title`, an `anchor` array of existing path segments (empty means product-wide), a `description`, a `horizon`, and a `status`. Optional `rationale` records why; `dependencies` lists blockers or prerequisites; `decisionDate` is an ISO date when known.
+
+| Horizon | Statuses | Meaning |
+| --- | --- | --- |
+| tomorrow | planned, in-progress, blocked | Prioritised by the user; not yet verified implemented. |
+| future | considered, deferred, vision, rejected | Ideas or decisions preserved for later review; no implementation commitment. |
+| today | implemented | Historical roadmap item, anchored to a leaf with current source evidence. |
+
+Example:
+
+```json
+{
+  "id": "portfolio-offline-sync",
+  "title": "Cross-device workspace sync",
+  "anchor": ["Artist", "Portfolio"],
+  "description": "Synchronize a workspace across signed-in devices.",
+  "horizon": "future",
+  "status": "considered",
+  "rationale": "May reduce the risk of losing local-only drafts.",
+  "dependencies": ["Account identity", "Conflict resolution"]
+}
+```
+
+Use a decision date only when the decision was actually made. Do not invent backlog priorities from code or prior notes. When migrating mixed current/proposed descriptions, split explicit proposals into Future/considered and preserve the verified current behavior, limitations and unverified notes. A node without evidence can be retained as an explicitly unverified inventory item, not counted as verified implementation.
+
+When a browser draft is exported, review the full JSON diff before replacing the canonical map, validate the schema and anchors, and reconcile concurrent roadmap edits. Do not overwrite the current-state tree with a stale export. A local draft is not a shared hosted record until the canonical JSON is updated and published.
